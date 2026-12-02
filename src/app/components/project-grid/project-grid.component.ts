@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Project } from '../../models/project.model';
@@ -13,7 +13,7 @@ import { CaseStudyModalComponent } from '../case-study-modal/case-study-modal.co
   templateUrl: './project-grid.component.html',
   styleUrls: ['./project-grid.component.scss']
 })
-export class ProjectGridComponent {
+export class ProjectGridComponent implements OnDestroy {
   projects = PROJECTS_DATA;
   activeModalProject = signal<Project | null>(null);
 
@@ -115,6 +115,10 @@ export class ProjectGridComponent {
 
   closeProjectModal(): void {
     this.activeModalProject.set(null);
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = '';
+  }
+
+  ngOnDestroy(): void {
+    document.body.style.overflow = '';
   }
 }

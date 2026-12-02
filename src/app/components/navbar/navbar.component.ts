@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { ThemeService } from '../../services/theme.service';
+import { NavigationService } from '../../services/navigation.service';
 
 export interface NavItem {
   label: string;
@@ -20,6 +21,7 @@ export interface NavItem {
 })
 export class NavbarComponent {
   themeService = inject(ThemeService);
+  private navigationService = inject(NavigationService);
   private router = inject(Router);
 
   isScrolled = signal<boolean>(false);
@@ -39,6 +41,11 @@ export class NavbarComponent {
   ];
 
   constructor() {
+    this.currentUrl.set(this.router.url);
+    if (this.router.url.includes('all-projects')) {
+      this.activeSection.set('all-projects');
+    }
+
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: any) => {
@@ -81,16 +88,9 @@ export class NavbarComponent {
       return;
     }
 
-    // If currently on /all-projects, navigate back to home then scroll
-    if (this.currentUrl().includes('all-projects')) {
-      this.router.navigate(['/']).then(() => {
-        setTimeout(() => {
-          this.scrollToElement(item.target);
-        }, 150);
-      });
-    } else {
-      this.scrollToElement(item.target);
-    }
+    this.navigationService.scrollToSection(item.target, () => {
+      this.activeSection.set(item.target);
+    });
   }
 
   scrollTo(targetId: string, event?: Event) {
@@ -98,36 +98,9 @@ export class NavbarComponent {
       event.preventDefault();
     }
     this.closeMobileMenu();
-    if (this.currentUrl().includes('all-projects')) {
-      this.router.navigate(['/']).then(() => {
-        setTimeout(() => {
-          this.scrollToElement(targetId);
-        }, 150);
-      });
-    } else {
-      this.scrollToElement(targetId);
-    }
-  }
-
-  private scrollToElement(targetId: string) {
-    if (targetId === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.activeSection.set('hero');
-      return;
-    }
-
-    const element = document.getElementById(targetId);
-    if (element) {
-      const navOffset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+    this.navigationService.scrollToSection(targetId, () => {
       this.activeSection.set(targetId);
-    }
+    });
   }
 
   private updateActiveSection() {

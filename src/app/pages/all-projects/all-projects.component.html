@@ -1,7 +1,9 @@
 <div class="all-projects-page">
   <!-- Top Background Ambient Glows -->
-  <div class="page-ambient-glow glow-1"></div>
-  <div class="page-ambient-glow glow-2"></div>
+  <div class="page-ambient-bg" aria-hidden="true">
+    <div class="page-ambient-glow glow-1"></div>
+    <div class="page-ambient-glow glow-2"></div>
+  </div>
 
   <div class="container page-container">
     <!-- Header Navigation & Breadcrumbs -->
@@ -176,7 +178,7 @@
                 </div>
               } @else {
                 <span class="action-link-btn placeholder-action">
-                  <span>Slot {{ project.slotNumber - 4 }} · Ready to Populate</span>
+                  <span>Slot {{ project.slotNumber }} · Ready to Populate</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <path d="M12 5v14M5 12h14"/>
                   </svg>

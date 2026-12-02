@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, HostListener, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Project } from '../../models/project.model';
@@ -27,7 +27,7 @@ export interface PlaceholderProject {
   templateUrl: './all-projects.component.html',
   styleUrls: ['./all-projects.component.scss']
 })
-export class AllProjectsComponent {
+export class AllProjectsComponent implements OnDestroy {
   // Existing real projects
   featuredProjects: Project[] = PROJECTS_DATA;
 
@@ -241,7 +241,8 @@ export class AllProjectsComponent {
       const matchesCategory =
         cat === 'All' ||
         project.category === cat ||
-        project.tags.some(t => t.toLowerCase().includes(cat.toLowerCase()));
+        project.tags.some(t => t.toLowerCase().includes(cat.toLowerCase())) ||
+        (project.realProject?.tags.some(t => t.toLowerCase().includes(cat.toLowerCase())) ?? false);
 
       const matchesQuery =
         !query ||
@@ -261,15 +262,26 @@ export class AllProjectsComponent {
   onProjectClick(project: PlaceholderProject) {
     if (project.realProject) {
       this.activeModalProject.set(project.realProject);
-      document.body.style.overflow = 'hidden';
     } else {
       this.selectedPlaceholder.set(project);
+    }
+    document.body.style.overflow = 'hidden';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (this.selectedPlaceholder() || this.activeModalProject()) {
+      this.closeModal();
     }
   }
 
   closeModal() {
     this.activeModalProject.set(null);
     this.selectedPlaceholder.set(null);
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = '';
+  }
+
+  ngOnDestroy() {
+    document.body.style.overflow = '';
   }
 }

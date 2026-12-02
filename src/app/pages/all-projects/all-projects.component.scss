@@ -3,14 +3,20 @@
   min-height: 100vh;
   padding-top: calc(84px + 2.5rem);
   padding-bottom: 6rem;
-  overflow: hidden;
   overflow-x: clip;
   width: 100%;
   max-width: 100%;
-  contain: paint;
 }
 
 /* Ambient Glows */
+.page-ambient-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
 .page-ambient-glow {
   position: absolute;
   border-radius: 50%;
